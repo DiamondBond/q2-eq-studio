@@ -272,7 +272,8 @@
   let signingIn = null;
 
   // fetch with the header every change needs, a time limit, and the PIN screen on 401, after which
-  // the request goes again.
+  // the request goes again. A path is the page's own, relative, so the page works under another app's
+  // prefix as well as at /.
   async function api(method, path, body, timeout = TIMEOUT_MS) {
     for (;;) {
       const headers = { 'X-Q2': '1' };
@@ -284,9 +285,9 @@
       }
       const response = await fetch(path, {
         method, headers, body: data, signal: AbortSignal.timeout(timeout),
-        cache: path.startsWith('/api/') ? 'no-store' : 'default',
+        cache: path.startsWith('api/') ? 'no-store' : 'default',
       });
-      if (response.status !== 401 || path === '/api/login') return response;
+      if (response.status !== 401 || path === 'api/login') return response;
       signingIn ??= askPin().finally(() => { signingIn = null; });
       await signingIn;
     }
@@ -355,7 +356,7 @@
     syncTop();
     let failure = null;
     try {
-      const response = 'eq' in item ? await api('PUT', '/api/eq', item.eq) : await api('PUT', '/api/mode', { on: item.on });
+      const response = 'eq' in item ? await api('PUT', 'api/eq', item.eq) : await api('PUT', 'api/mode', { on: item.on });
       const body = await json(response);
       if (response.status === 503) goLocal();
       else if (!response.ok) failure = problem(response, body);
@@ -381,7 +382,7 @@
     let response;
     let body;
     try {
-      response = await api('GET', '/api/state');
+      response = await api('GET', 'api/state');
       body = await json(response);
     } catch (error) {
       live.known = true;
@@ -458,7 +459,7 @@
     $('pinGo').disabled = true;
     let words = null;
     try {
-      const response = await api('POST', '/api/login', { pin });
+      const response = await api('POST', 'api/login', { pin });
       if (response.ok) pinDone();
       else words = problem(response, await json(response));
     } catch (error) {
@@ -1392,7 +1393,7 @@
     $('presetRetry').hidden = true;
     $('presetNote').textContent = 'Loading the presets…';
     try {
-      const response = await api('GET', '/presets.json', undefined, CATALOGUE_MS);
+      const response = await api('GET', 'presets.json', undefined, CATALOGUE_MS);
       if (!response.ok) throw new Error(problem(response, await json(response)));
       const { credit, presets } = await response.json();
       catalogue.items = presets.map((item, index) => ({ ...item, index, find: `${item.name} ${item.source} ${item.type}`.toLowerCase() }));
@@ -1768,7 +1769,7 @@
   /* ---------- The card ---------- */
 
   let cardFiles = null;
-  const cardPath = (file, extra = '') => `/api/card/file?name=${encodeURIComponent(file)}${extra}`;
+  const cardPath = (file, extra = '') => `api/card/file?name=${encodeURIComponent(file)}${extra}`;
   const size = (bytes) => (bytes < 1024 ? plural(bytes, 'byte') : `${(bytes / 1024).toFixed(1)} KB`);
   const day = (seconds) => {
     const when = new Date(seconds * 1000);
@@ -1782,7 +1783,7 @@
     let response;
     let body;
     try {
-      response = await api('GET', '/api/card');
+      response = await api('GET', 'api/card');
       body = await json(response);
     } catch (error) {
       $('cardNote').textContent = reason(error);
@@ -2179,9 +2180,6 @@
   function nextTheme() {
     const now = THEMES.indexOf(window.Q2Theme.picked);
     window.Q2Theme.pick(THEMES[(now + 1) % THEMES.length]);
-    syncTheme();
-    readColours();
-    invalidate();
     toast(`Theme: ${THEME_WORDS[window.Q2Theme.picked][0]}.`);
   }
 
@@ -2624,7 +2622,9 @@
       else if (live.known) readState();
     });
     window.addEventListener('pagehide', store);
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    // A new theme, picked here, the system's, or one an app showing this page picked (Q2Theme.pick).
+    window.addEventListener('q2-theme', () => {
+      syncTheme();
       readColours();
       invalidate();
     });

@@ -1,5 +1,6 @@
 // Light or dark, set on <html> before the page paints: the one picked here, else the system's.
-// window.Q2Theme.pick('light' | 'dark' | null) picks one, null following the system again.
+// window.Q2Theme.pick('light' | 'dark' | null) picks one, null following the system again. Each
+// change, picked or the system's, is a q2-theme event on window, for app.js to redraw the graph.
 (function () {
   'use strict';
   const KEY = 'eq-studio-theme';
@@ -17,6 +18,7 @@
     const theme = picked ?? (dark.matches ? 'dark' : 'light');
     root.dataset.theme = theme;
     for (const meta of document.querySelectorAll('meta[name=theme-color]')) meta.content = theme === 'dark' ? '#0d0e10' : '#f2f2f7';
+    window.dispatchEvent(new Event('q2-theme'));
   }
 
   apply();
