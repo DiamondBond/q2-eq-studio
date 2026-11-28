@@ -10,6 +10,8 @@ Open **EQ Studio** on the Q2: it shows a QR code. Scan it with a phone on the sa
 
 The Q2 stays awake while the phone is in use, and EQ Studio turns itself off after 15 minutes unused.
 
+[Deck](https://github.com/DiamondBond/q2-deck), the remote for Q2 Pod, has this editor too, under **EQ**, while EQ Studio is installed: the same presets, the card's EQ folder and the live EQ.
+
 | Q2's row | Says |
 | --- | --- |
 | Open on Your Phone | The address and PIN; shows the QR code |
