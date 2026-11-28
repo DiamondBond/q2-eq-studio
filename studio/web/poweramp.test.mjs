@@ -1,4 +1,4 @@
-// node web/poweramp.test.mjs
+// node studio/web/poweramp.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import eq from './eq.js';

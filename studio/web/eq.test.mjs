@@ -1,4 +1,4 @@
-// node web/eq.test.mjs
+// node studio/web/eq.test.mjs
 // From tyleree's Q2 Theme Studio, where test/theme.py runs this logic and the firmware's patch/peq.c on
 // the same files and compares them. These are the cases a person can check by hand.
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ const read = (text) => {
 };
 
 // The catalogue the app ships, as GET /presets.json sends it.
-const CATALOGUE = new URL('../data/presets.json.gz', import.meta.url);
+const CATALOGUE = new URL('../../data/presets.json.gz', import.meta.url);
 const catalogue = () => JSON.parse(gunzipSync(readFileSync(CATALOGUE)).toString('utf8'));
 const noCatalogue = !existsSync(CATALOGUE) && 'data/presets.json.gz is missing';
 

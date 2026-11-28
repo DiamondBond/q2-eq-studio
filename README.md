@@ -107,12 +107,12 @@ It prints the address with the key. Live EQ answers once a `q2-addon.caps` holdi
 
 ## Credits
 
-- **Q2 Theme Studio** by Tyler ([tyleree](https://github.com/tyleree)), GPL-3.0: the page's EQ (`web/`) is its EQ tab, made for a phone.
+- **Q2 Theme Studio** by Tyler ([tyleree](https://github.com/tyleree)), GPL-3.0: the page's EQ (`studio/web/`) is its EQ tab, made for a phone.
 - **PEQdB Studio** ([peqdb.com/studio](https://peqdb.com/studio)): the computer's layout, its keys and its mouse follow it. No code of it is here.
 - **File Browser** by group-a-study ([q2-filebrowser](https://github.com/group-a-study/q2-filebrowser)), MIT: the Q2 glue (`internal/`, `build.sh`, `tools/package.py`, `card/run`) and the sign-in. Its licence is `internal/LICENSE`.
 - **AutoEq** by Jaakko Pasanen, MIT (`data/AUTOEQ-LICENSE.txt`): the presets, computed from measurements by Crinacle, oratory1990 and others.
 - **squig.link** and its reviewers: the measurements and targets under Response, each its reviewer's, read from squig.link as they're picked; only which ones are picked is kept, in the browser. The targets are Harman's, headphones.com's (JM-1), In-Ear Fidelity's, Knowles', Moondrop's and others', as their squig.link sites keep them.
-- **AutoEq**'s approach shapes AutoEQ's fit (`web/fit.js`); its code is EQ Studio's own.
+- **AutoEq**'s approach shapes AutoEQ's fit (`studio/web/fit.js`); its code is EQ Studio's own.
 
 ## Licence
 

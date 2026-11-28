@@ -1,4 +1,5 @@
-// node --test web/: squig.link's site list, phone books and measurements as EQ Studio reads them.
+// node --test studio/web/: squig.link's site list, phone books and measurements as EQ Studio reads
+// them.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import squig from './squig.js';

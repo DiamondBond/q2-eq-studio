@@ -1,5 +1,5 @@
-// node --test web/: the fit finds a known EQ again, leaves the top octave and big boosts alone, and
-// reads curves as REW and squig.link write them.
+// node --test studio/web/: the fit finds a known EQ again, leaves the top octave and big boosts
+// alone, and reads curves as REW and squig.link write them.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import eq from './eq.js';

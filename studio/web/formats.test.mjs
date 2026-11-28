@@ -1,4 +1,4 @@
-// node --test web/*.test.mjs
+// node --test studio/web/*.test.mjs
 // Each format read back and checked against eq.response, the curve the Q2 plays.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

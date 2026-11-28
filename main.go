@@ -3,7 +3,7 @@
 
 // q2-eq-studio is EQ Studio, a Q2 Pod card app: turned on from the Q2's Library → Apps, it serves an
 // EQ editor to a phone on the same Wi-Fi, opened from the QR code (or the address and PIN) the Q2
-// shows, and plays what the phone sets on the Q2 at once through the firmware's live EQ (eq.go), or,
+// shows, and plays what the phone sets on the Q2 at once through the firmware's live EQ (studio/bridge.go), or,
 // on a firmware without it, saves presets to the card's EQ folder for the Q2's EQ page to import. It
 // runs from the card's .eq-studio folder (copied to /tmp first, so the card is never kept busy), and
 // stops by itself after 15 minutes unused. The Q2 glue follows q2-filebrowser's (MIT).
@@ -26,6 +26,7 @@ import (
 	"github.com/DiamondBond/q2-eq-studio/internal/q2"
 	"github.com/DiamondBond/q2-eq-studio/internal/q2spot"
 	"github.com/DiamondBond/q2-eq-studio/internal/qr"
+	"github.com/DiamondBond/q2-eq-studio/studio"
 )
 
 const (
@@ -49,7 +50,7 @@ type options struct {
 type app struct {
 	opts   options
 	state  *q2.State
-	eq     *bridge
+	eq     *studio.Bridge
 	browse string
 	port   int
 	ln     net.Listener
@@ -94,10 +95,9 @@ func (o options) tmpFile(suffix string) string { return filepath.Join(o.tmp, "q2
 func newApp(o options) *app {
 	now := time.Now() // turned on counts as used: the Q2 stays awake while the phone scans the code
 	return &app{
-		opts:  o,
-		state: &q2.State{Path: o.tmpFile(".state")},
-		eq: &bridge{caps: filepath.Join(o.tmp, "q2-addon.caps"), req: o.tmpFile(".eq"), done: o.tmpFile(".eq.done"),
-			wait: 3 * time.Second},
+		opts:   o,
+		state:  &q2.State{Path: o.tmpFile(".state")},
+		eq:     studio.NewBridge(o.tmp, id),
 		browse: o.tmpFile(".browse.sock"),
 		set:    loadSettings(o.dir),
 		used:   now,
@@ -109,8 +109,8 @@ func newApp(o options) *app {
 func start(o options) (*app, error) {
 	a := newApp(o)
 	// A request left by a run that ended without its clean exit is never sent now.
-	os.Remove(a.eq.req)
-	os.Remove(a.eq.done)
+	os.Remove(a.eq.Req)
+	os.Remove(a.eq.Done)
 	if a.ln, a.port = listen(o.port); a.ln == nil {
 		return nil, fmt.Errorf("no port for the page from %d", o.port)
 	}
@@ -174,7 +174,7 @@ func (a *app) run() {
 		case <-a.quit:
 			a.ln.Close()
 			a.state.Remove()
-			for _, p := range []string{a.browse, a.eq.req, a.eq.done} {
+			for _, p := range []string{a.browse, a.eq.Req, a.eq.Done} {
 				os.Remove(p)
 			}
 			return
@@ -232,7 +232,7 @@ func (a *app) device(req q2spot.Request) q2spot.Reply {
 		open.Subtitle = "Connect the Q2 to Wi-Fi first"
 	}
 	live := q2spot.Row{Kind: "info", Title: "Live EQ", Subtitle: "What you set on the phone plays at once"}
-	if !a.eq.live() {
+	if !a.eq.Live() {
 		live.Title, live.Subtitle = "No Live EQ", "Update Q2 Pod for it; the phone still saves to the card's EQ folder"
 	}
 	return q2spot.Reply{Message: "refresh", Rows: []q2spot.Row{open, live}}

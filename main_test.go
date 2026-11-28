@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/DiamondBond/q2-eq-studio/internal/q2"
+	"github.com/DiamondBond/q2-eq-studio/studio"
 )
 
 // testApp is an app on a card folder and a /tmp of its own, and its web handler.
@@ -27,14 +28,14 @@ func testApp(t *testing.T) (*app, http.Handler) {
 	os.MkdirAll(o.tmp, 0o755)
 	q2.Card = o.card
 	a := newApp(o)
-	a.eq.wait = 500 * time.Millisecond
+	a.eq.Wait = 500 * time.Millisecond
 	return a, newWeb(a)
 }
 
 // firmware plays Q2 Pod's side until the test ends: the caps say eq, and each new request is
 // answered with answer(seq, body).
 func firmware(t *testing.T, a *app, answer func(seq, body string) string) {
-	os.WriteFile(a.eq.caps, []byte("pages art eq sort\n"), 0o644)
+	os.WriteFile(a.eq.Caps, []byte("pages art eq sort\n"), 0o644)
 	stop, gone := make(chan struct{}), make(chan struct{})
 	t.Cleanup(func() { close(stop); <-gone })
 	go func() {
@@ -46,11 +47,11 @@ func firmware(t *testing.T, a *app, answer func(seq, body string) string) {
 				return
 			case <-time.After(10 * time.Millisecond):
 			}
-			req, err := os.ReadFile(a.eq.req)
+			req, err := os.ReadFile(a.eq.Req)
 			seq, body, _ := strings.Cut(string(req), "\n")
 			if err == nil && seq != last {
 				last = seq
-				q2.WriteFile(a.eq.done, []byte(answer(seq, body)))
+				q2.WriteFile(a.eq.Done, []byte(answer(seq, body)))
 			}
 		}
 	}()
@@ -58,26 +59,26 @@ func firmware(t *testing.T, a *app, answer func(seq, body string) string) {
 
 func TestBridge(t *testing.T) {
 	a, _ := testApp(t)
-	if a.eq.live() {
+	if a.eq.Live() {
 		t.Fatal("live without caps")
 	}
 	// A stale answer there first is passed over.
-	os.WriteFile(a.eq.done, []byte("OLD ok\nmode off\n"), 0o644)
+	os.WriteFile(a.eq.Done, []byte("OLD ok\nmode off\n"), 0o644)
 	firmware(t, a, func(seq, body string) string {
 		if body == "get" {
 			return seq + " ok\nmode peq\nFilter 1: ON PK Fc 100 Hz Gain 2.0 dB Q 1.00\n"
 		}
 		return seq + " error line 1: no filter"
 	})
-	if !a.eq.live() {
+	if !a.eq.Live() {
 		t.Fatal("not live with eq in the caps")
 	}
-	got, err := a.eq.ask("get")
-	if err != nil || !got.ok || got.mode != "peq" || got.preset != "Filter 1: ON PK Fc 100 Hz Gain 2.0 dB Q 1.00\n" {
+	got, err := a.eq.Ask("get")
+	if err != nil || !got.OK || got.Mode != "peq" || got.Preset != "Filter 1: ON PK Fc 100 Hz Gain 2.0 dB Q 1.00\n" {
 		t.Fatalf("get: %+v %v", got, err)
 	}
-	got, err = a.eq.ask("Filter 1: nonsense")
-	if err != nil || got.ok || got.reason != "line 1: no filter" {
+	got, err = a.eq.Ask("Filter 1: nonsense")
+	if err != nil || got.OK || got.Reason != "line 1: no filter" {
 		t.Fatalf("error: %+v %v", got, err)
 	}
 }
@@ -85,9 +86,9 @@ func TestBridge(t *testing.T) {
 func TestBridgeTimeout(t *testing.T) {
 	a, _ := testApp(t)
 	firmware(t, a, func(seq, body string) string { return "OTHER ok\nmode peq\n" }) // never this seq
-	a.eq.wait = 200 * time.Millisecond
+	a.eq.Wait = 200 * time.Millisecond
 	began := time.Now()
-	if _, err := a.eq.ask("get"); err != errNoAnswer || time.Since(began) < 200*time.Millisecond {
+	if _, err := a.eq.Ask("get"); err != studio.ErrNoAnswer || time.Since(began) < 200*time.Millisecond {
 		t.Fatalf("%v after %v", err, time.Since(began))
 	}
 }
@@ -175,19 +176,8 @@ func TestLiveAPI(t *testing.T) {
 			t.Errorf("%s %s: %d %s", tc.method, tc.url, rw.Code, rw.Body)
 		}
 	}
-	if rw := do(h, "PUT", "/api/eq", strings.Repeat("x", presetLimit+1), c, true); rw.Code != 413 {
+	if rw := do(h, "PUT", "/api/eq", strings.Repeat("x", 16<<10+1), c, true); rw.Code != 413 {
 		t.Errorf("too big: %d", rw.Code)
-	}
-}
-
-func TestValidName(t *testing.T) {
-	for name, want := range map[string]bool{"HD 600.txt": true, "Ünïcode ½.txt": true, ".txt": false,
-		".hidden.txt": false, "a.TXT": false, "a.peq": false, "a/b.txt": false, `a\b.txt`: false, "a:b.txt": false,
-		"a*.txt": false, "a?.txt": false, `a".txt`: false, "a<.txt": false, "a|.txt": false, "a\n.txt": false,
-		"../a.txt": false, strings.Repeat("a", 60) + ".txt": true, strings.Repeat("a", 61) + ".txt": false} {
-		if validName(name) != want {
-			t.Errorf("%q: %v", name, !want)
-		}
 	}
 }
 
