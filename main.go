@@ -26,6 +26,7 @@ import (
 	"github.com/DiamondBond/q2-eq-studio/internal/q2"
 	"github.com/DiamondBond/q2-eq-studio/internal/q2spot"
 	"github.com/DiamondBond/q2-eq-studio/internal/qr"
+	"github.com/DiamondBond/q2-eq-studio/internal/tonescreen"
 	"github.com/DiamondBond/q2-eq-studio/studio"
 )
 
@@ -68,6 +69,10 @@ type app struct {
 }
 
 func main() {
+	// The Q2's Tone Generator row runs this binary again over the screen, with positional arguments.
+	if os.Getenv("Q2_URI") == "tone" {
+		os.Exit(tonescreen.Run(os.Args[1:]))
+	}
 	var o options
 	flag.StringVar(&o.dir, "dir", "/mnt/mmc/.eq-studio", "the app's folder on the card")
 	flag.StringVar(&o.card, "card", "/mnt/mmc", "the card's mount point (its EQ folder is the presets')")
@@ -111,6 +116,7 @@ func start(o options) (*app, error) {
 	// A request left by a run that ended without its clean exit is never sent now.
 	os.Remove(a.eq.Req)
 	os.Remove(a.eq.Done)
+	os.Remove(o.tmpFile(".tone"))
 	if a.ln, a.port = listen(o.port); a.ln == nil {
 		return nil, fmt.Errorf("no port for the page from %d", o.port)
 	}
@@ -217,7 +223,8 @@ func (a *app) writeState() {
 }
 
 // device answers the Q2's page (Q2SPOT/1): a row that shows the QR code again, and whether the
-// firmware takes the phone's EQ live. "refresh" asks again every 2 s, so a Wi-Fi link shows.
+// firmware takes the phone's EQ live and the EQ is on. "refresh" asks again every 2 s, so a Wi-Fi
+// link and the EQ switched on the Q2 show.
 func (a *app) device(req q2spot.Request) q2spot.Reply {
 	a.touch(false)
 	if req.Op != "menu" {
@@ -231,9 +238,16 @@ func (a *app) device(req q2spot.Request) q2spot.Reply {
 	if addr == "" {
 		open.Subtitle = "Connect the Q2 to Wi-Fi first"
 	}
-	live := q2spot.Row{Kind: "info", Title: "Live EQ", Subtitle: "What you set on the phone plays at once"}
+	live := q2spot.Row{Kind: "info", Title: "Live EQ", Subtitle: "EQ will be applied immediately"}
 	if !a.eq.Live() {
 		live.Title, live.Subtitle = "No Live EQ", "Update Q2 Pod for it; the phone still saves to the card's EQ folder"
+	} else if ans, err := a.eq.Ask("get"); err == nil && ans.Mode == "off" {
+		live.Subtitle = "EQ will not be applied"
 	}
-	return q2spot.Reply{Message: "refresh", Rows: []q2spot.Row{open, live}}
+	rows := []q2spot.Row{open}
+	if a.eq.Has("screen") {
+		rows = append(rows, q2spot.Row{Kind: "screen", URI: "tone", Title: "Tone Generator",
+			Subtitle: "The tone from the phone, played here"})
+	}
+	return q2spot.Reply{Message: "refresh", Rows: append(rows, live)}
 }

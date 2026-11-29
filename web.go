@@ -37,7 +37,7 @@ func newWeb(a *app) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /", w.page)
 	mux.HandleFunc("POST /api/login", w.login)
-	s := &studio.Studio{EQ: a.eq, Dir: a.opts.dir, Card: a.opts.card}
+	s := &studio.Studio{EQ: a.eq, Dir: a.opts.dir, Card: a.opts.card, ToneFile: a.opts.tmpFile(".tone")}
 	s.Routes(mux, "/", w.api)
 	return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		h := rw.Header()

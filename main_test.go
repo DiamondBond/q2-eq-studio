@@ -12,10 +12,12 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/DiamondBond/q2-eq-studio/internal/q2"
+	"github.com/DiamondBond/q2-eq-studio/internal/q2spot"
 	"github.com/DiamondBond/q2-eq-studio/studio"
 )
 
@@ -132,7 +134,7 @@ func TestSignIn(t *testing.T) {
 	if rw := do(h, "GET", "/api/state", "", nil, false); rw.Code != 401 {
 		t.Fatalf("no cookie: %d", rw.Code)
 	}
-	if rw := do(h, "GET", "/api/state", "", c, false); rw.Code != 200 || rw.Body.String() != `{"error":null,"live":false,"mode":null,"preset":null}`+"\n" {
+	if rw := do(h, "GET", "/api/state", "", c, false); rw.Code != 200 || rw.Body.String() != `{"error":null,"live":false,"mode":null,"preset":null,"tone":{"q2":false,"up":false}}`+"\n" {
 		t.Fatalf("state: %d %s", rw.Code, rw.Body)
 	}
 	if rw := do(h, "PUT", "/api/mode", `{"on":true}`, c, false); rw.Code != 400 {
@@ -170,7 +172,7 @@ func TestLiveAPI(t *testing.T) {
 		{"PUT", "/api/eq", "Filter 1: ON PK Fc 1000 Hz Gain -3.0 dB Q 1.41\n", `{"mode":"peq","ok":true}`},
 		{"PUT", "/api/eq", "Filter 1: bad", `{"error":"line 1: bad filter","ok":false}`},
 		{"PUT", "/api/mode", `{"on":false}`, `{"mode":"off","ok":true}`},
-		{"GET", "/api/state", "", `{"error":null,"live":true,"mode":"peq","preset":"get"}`},
+		{"GET", "/api/state", "", `{"error":null,"live":true,"mode":"peq","preset":"get","tone":{"q2":false,"up":false}}`},
 	} {
 		if rw := do(h, tc.method, tc.url, tc.body, c, true); rw.Code != 200 || rw.Body.String() != tc.want+"\n" {
 			t.Errorf("%s %s: %d %s", tc.method, tc.url, rw.Code, rw.Body)
@@ -246,5 +248,25 @@ func TestPresets(t *testing.T) {
 	h.ServeHTTP(rw, r)
 	if rw.Code != 304 {
 		t.Fatalf("cached: %d", rw.Code)
+	}
+}
+
+// The Q2's page says whether the phone's EQ plays: not while the Q2's EQ is off.
+func TestDeviceLiveEQ(t *testing.T) {
+	a, _ := testApp(t)
+	var off atomic.Bool
+	firmware(t, a, func(seq, body string) string {
+		if off.Load() {
+			return seq + " ok\nmode off\n"
+		}
+		return seq + " ok\nmode peq\n"
+	})
+	live := func() string { rows := a.device(q2spot.Request{Op: "menu"}).Rows; return rows[len(rows)-1].Subtitle }
+	if s := live(); s != "EQ will be applied immediately" {
+		t.Errorf("on: %q", s)
+	}
+	off.Store(true)
+	if s := live(); s != "EQ will not be applied" {
+		t.Errorf("off: %q", s)
 	}
 }

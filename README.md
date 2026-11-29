@@ -15,7 +15,8 @@ The Q2 stays awake while the phone is in use, and EQ Studio turns itself off aft
 | Q2's row | Says |
 | --- | --- |
 | Open on Your Phone | The address and PIN; shows the QR code |
-| Live EQ | What you set on the phone plays at once |
+| Tone Generator | Plays the page's tone on the Q2 (Tone below) |
+| Live EQ | EQ will be applied immediately, or EQ will not be applied while the Q2's EQ is off |
 | No Live EQ | This Q2 Pod can't take the EQ from the phone |
 
 ### On a computer
@@ -95,7 +96,9 @@ The tilt isn't in the band list. Saved files, copies and exports carry its shelv
 
 ### Tone
 
-**Tone** under the graph (or G) opens a tone generator: a steady sine at a frequency and level you set, on the left, right or both sides, played at the level the EQ gives it at that frequency, so you can sweep for peaks and dips by ear. **I hear a peak** adds a −4 dB peak, Q 5, at the tone's frequency on that side; **I hear a dip** adds the same at +4 dB. The tone plays from the phone or computer the page is on, not the Q2, so the headphones go there.
+**Tone** under the graph (or G) opens a tone generator: a steady sine at a frequency and level you set, on the left, right or both sides, played at the level the EQ gives it at that frequency, so you can sweep for peaks and dips by ear. **I hear a peak** adds a −4 dB peak, Q 5, at the tone's frequency on that side; **I hear a dip** adds the same at +4 dB.
+
+**Q2** or **This device** picks where it plays. On the Q2 it plays through the Q2's own output, at the volume its wheel sets. The page asks first, because the Q2's music pauses where it is. Then, on the Q2, go to Library → Apps → **EQ Studio** → **Tone Generator**: it takes the output, and the screen says Press and hold Back to quit. Hold Back on the Q2 to give the output back, then press Play there for the music. The page's EQ is applied to the tone, as on this device. **This device** plays it from the phone or computer the page is on, with the headphones there. The Q2 needs a Q2 Pod with screen rows.
 
 ### For other apps
 
