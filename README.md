@@ -47,6 +47,8 @@ On the graph, drag a dot to move a band (with Shift, finer), turn the wheel on a
 | Esc | Stop a drag where it began; Inspect off |
 | ? | These keys, and the mouse's |
 
+A slider resets on a double-click, on it or on its name. Shift with the − and + buttons beside it, or while dragging it, takes finer steps.
+
 The theme button beside Save picks light, dark or the system's, on phones too.
 
 ### On an iPhone or iPad
@@ -65,7 +67,7 @@ Pick a **Target** too and it's drawn dashed, lined up at 500 Hz. These are the t
 | Headphones | Harman OE 2018, Harman OE 2018 Linear Bass, Harman OE 2013, KEMAR KB50xx −10dB Tilt, KEMAR KB006x −10dB Tilt |
 | A B&K 5128 | ∆ 5128DF −10dB Tilt, ∆ 5128DF |
 
-Picking headphones brings a headphone target, and in-ears an in-ear one: each is made for the rig it's measured on. **AutoEQ**, beside the earphone's name under the graph, then fits the bands to bring it to the target, as AutoEq would: a low shelf at 105 Hz, a high shelf at 10 kHz and peaks between, nothing chased past 10 kHz, treble cuts to 6 dB and boosts to 6 dB, the preamp Auto. It replaces the EQ as a preset does; Undo takes it back.
+Picking headphones brings a headphone target, and in-ears an in-ear one: each is made for the rig it's measured on. **AutoEQ**, beside the earphone's name under the graph, then fits the bands to bring it to the target, as AutoEq would: a low shelf at 105 Hz and peaks above it, treble cuts to 6 dB and boosts to 6 dB, the preamp Auto. It corrects **to 1 kHz** by default, the bass and lower mids, and leaves the treble, which differs most from head to head, to you; **to 10 kHz** adds a high shelf at 10 kHz and corrects up to there, as before. To 1 kHz it uses up to 5 bands, to 10 kHz up to 10. It replaces the EQ as a preset does; Undo takes it back.
 
 The measurement and the target are only drawn: the Q2 plays the EQ, and neither is saved or sent to it. The phone or computer reads squig.link itself, so this needs its internet; the rest of EQ Studio needs none. It stays on the graph for the next visit in the same browser.
 
@@ -73,13 +75,27 @@ The measurement and the target are only drawn: the Q2 plays the EQ, and neither 
 
 On a Q2 Pod with live EQ for card apps, the phone's EQ plays at once, as the Q2's EQ page's Apply does: into what EQ per Output keeps for the output playing, and an open EQ page shows it. The phone also turns the EQ on and off and starts from what the Q2 has set.
 
-Without it, the phone is an editor: save a preset to the card's `EQ` folder, then on the Q2 open the EQ page's **Import from SD /EQ** and pick it.
+While the Q2 is live, hold **A/B** (or Space or Enter while it has focus) to hear the music with no EQ, at the EQ's average level (a power average from 100 Hz to 10 kHz, never above 0 dB), so the comparison is of sound, not loudness. Let go and the EQ comes back; the Q2 takes about half a second to switch.
+
+Without it, the phone is an editor: save a preset to the card's `EQ` folder, then on the Q2 open the EQ page's **Import from SD /EQ** and pick it. **Save**'s **Download** (**Share** on a phone) keeps the same file on the phone or computer instead.
 
 ### Bass and treble, and Poweramp's presets
 
 **Bass** and **Treble**, folded under their title until it's opened, are Poweramp's knobs: Bass a low shelf at 90 Hz, Q 0.8, Treble a high shelf at 10 kHz, Q 0.6, their sliders 0 to +15 dB as Poweramp's turn. Each is a band of its own, named on its chip, so it goes to the Q2 and into a saved preset as any band does; its dot on the graph moves only up and down, as the knob turns, and at 0 its band goes. The Q2's filters are peaks and shelves, so a knob is the shelf Poweramp's settings describe, close to Poweramp's sound but not checked against it.
 
 **Open file** and **Paste** on the Card tab (and Ctrl+V) also take a preset exported from Poweramp (its `.json`): its bands and preamp, and Bass and Treble as those shelves, at the frequency and Q the file gives. What the Q2 can't take is said when the preset opens, and so is a preamp too small for the Q2, as Poweramp's often are: bands for one side only (the file doesn't say which side), more than 30 bands, values past the Q2's ranges. Poweramp's graphic-EQ presets aren't read: turn on its parametric EQ and export again.
+
+### Tilt
+
+**Tilt**, folded under Bass and treble, slopes the whole curve about 500 Hz, from −2 to +2 dB per octave in steps of 0.05 (Shift for 0.01). Above 0 is brighter: treble up, bass down. Double-click resets it. **Exclude midrange** keeps 183 Hz to 2.17 kHz as they are and tilts only the bass and the treble.
+
+The Q2 plays only peaks and shelves, so the tilt goes to it as 7 fixed shelves (3 low, 4 high), their gains scaled with the slope. They stay within 0.1 dB of a straight slope from 20 Hz to 16 kHz at every sample rate the Q2 plays (up to about 0.3 dB from 16 to 20 kHz). They take 7 of the Q2's 30 bands; the band count shows what's left.
+
+The tilt isn't in the band list. Saved files, copies and exports carry its shelves, and opening one here, or starting from the Q2's live EQ, finds them again and shows the tilt. Editing one of those shelves on the Q2's own EQ page turns them into plain bands. AutoEQ keeps the tilt on top of its fit, and **Start over** resets it.
+
+### Tone
+
+**Tone** under the graph (or G) opens a tone generator: a steady sine at a frequency and level you set, on the left, right or both sides, played at the level the EQ gives it at that frequency, so you can sweep for peaks and dips by ear. **I hear a peak** adds a −4 dB peak, Q 5, at the tone's frequency on that side; **I hear a dip** adds the same at +4 dB. The tone plays from the phone or computer the page is on, not the Q2, so the headphones go there.
 
 ### For other apps
 
@@ -105,7 +121,7 @@ go run . -dir /tmp/eqs/mmc/.eq-studio -card /tmp/eqs/mmc -tmp /tmp/eqs/tmp
 
 It prints the address with the key. Live EQ answers once a `q2-addon.caps` holding `eq` is in the `-tmp` folder and something answers its `q2-eq-studio.eq` requests as Q2 Pod does.
 
-`data/presets.json.gz` is `gzip -9n` of Theme Studio's `docs/presets.json`. `python3 tools/icons.py` draws `card/icon.png` and `card/icon-40.png` (needs Pillow).
+`data/presets.json.gz` is `gzip -9n` of Theme Studio's `docs/presets.json`. `python3 tools/icons.py` draws `card/icon.png` and `card/icon-40.png` (needs Pillow). `python3 tools/tilt.py` fits the tilt's shelves and prints the constants for `studio/web/tilt.js` (needs numpy and scipy).
 
 ## Credits
 

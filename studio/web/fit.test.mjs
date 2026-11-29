@@ -56,3 +56,18 @@ test('one side is enough; none is said', () => {
   assert.ok(fit.fit({ measurement: [[], measured], target }).rms < 0.5);
   assert.throws(() => fit.fit({ measurement: [[], []], target }), /no measurement/);
 });
+
+test('a fit to 1 kHz: five bands at most, none past it, the treble left alone, the bass still corrected', () => {
+  const known = [band({ type: 'LSC', freq: 105, gain: -4, q: 0.7 }), band({ freq: 300, gain: 2, q: 1 }), band({ freq: 3000, gain: 5, q: 2 }), band({ freq: 6000, gain: -3, q: 3 })];
+  const measured = curve((f) => 90 + level(TARGET, f) - level(known, f));
+  const { bands } = fit.fit({ measurement: [measured, measured], target, reach: 1000 });
+  assert.ok(bands.length <= 5, `${bands.length} bands`);
+  for (const b of bands) assert.ok(b.freq <= 1000, `freq ${b.freq}`);
+  for (const f of fit.FREQS.filter((f) => f > 2000)) assert.ok(Math.abs(level(bands, f)) < 0.3, `${f} Hz: ${level(bands, f)}`);
+  // Lined up at 1 kHz, as the fit lines them up.
+  for (const f of [40, 100, 300]) {
+    const got = level(bands, f) - level(bands, 1000);
+    const want = level(known, f) - level(known, 1000);
+    assert.ok(Math.abs(got - want) < 1.5, `${f} Hz: ${got} vs ${want}`);
+  }
+});
