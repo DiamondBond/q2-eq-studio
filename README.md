@@ -108,7 +108,7 @@ The Card tab's **For other apps** saves the curve the Q2 plays for other EQs: Wa
 
 ## Files
 
-On the card: `.eq-studio/config.json` holds the code's key and the PIN, made the first time and kept, so a phone signed in once stays signed in (delete the file for new ones). Presets saved from the phone go to `EQ/`, as `.txt` files in the Equalizer APO format the Q2 imports.
+EQ Studio keeps the key and PIN in `.q2/apps/eq-studio/config.json` on the card, or `.eq-studio/config.json` before Q2 Pod moves the app. Your phone stays signed in. Delete the file for a new key and PIN. Presets saved from the phone go to `EQ/`, as `.txt` files in the Equalizer APO format the Q2 imports.
 
 ## Building
 
